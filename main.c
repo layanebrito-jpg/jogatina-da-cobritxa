@@ -1,5 +1,5 @@
 
-// copia e exibicao do labirinto com uma maca em posicao aleatoria
+// criacao da cabeca da cobra e sorteio da maca em uma posicao livre do labirinto
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,6 +24,9 @@ char labirinto[10][10] =
 int linhaMaca;
 int colunaMaca;
 
+int linhaCobra = 4;
+int colunaCobra = 4;
+
 void copiarLabirinto()
 {
     for (int i = 0; i < 10; i++)
@@ -37,13 +40,22 @@ void copiarLabirinto()
 
 void sortearMaca()
 {
-    linhaMaca = 1 + rand() % 8;
-    colunaMaca = 1 + rand() % 8;
+    do
+    {
+        linhaMaca = 1 + rand() % 8;
+        colunaMaca = 1 + rand() % 8;
+    }
+    while (telaJogo[linhaMaca][colunaMaca] != ' ');
 }
 
 void desenharMaca()
 {
     telaJogo[linhaMaca][colunaMaca] = '@';
+}
+
+void desenharCobra()
+{
+    telaJogo[linhaCobra][colunaCobra] = 'O';
 }
 
 void mostrarTela()
@@ -66,6 +78,7 @@ int main()
     srand(time(NULL));
 
     copiarLabirinto();
+    desenharCobra();
     sortearMaca();
     desenharMaca();
     mostrarTela();

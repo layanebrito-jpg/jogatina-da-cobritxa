@@ -1,5 +1,5 @@
 
-// movimentacao, crescimento, pontuacao e geracao aleatoria da fruta especial
+// movimentacao, crescimento e inversao da cabeca ativa ao comer a fruta especial
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -32,64 +32,85 @@ typedef struct No
 No *inicio = NULL;
 No *fim = NULL;
 
-int linhaMaca;
-int colunaMaca;
+int cabecaNoInicio = 1;
 
-int linhaEspecial;
-int colunaEspecial;
+int linhaMaca, colunaMaca;
+int linhaEspecial, colunaEspecial;
 int especialAtiva = 0;
 int contadorEspecial;
 
 int pontos = 0;
 int tamanhoCobra = 0;
 
-int inserirInicio(int linha, int coluna)
+No *obterCabeca()
+{
+    if (cabecaNoInicio)
+        return inicio;
+
+    return fim;
+}
+
+int inserirCabeca(int linha, int coluna)
 {
     No *novo = malloc(sizeof(No));
 
     if (novo == NULL)
-    {
         return 0;
-    }
 
     novo->linha = linha;
     novo->coluna = coluna;
     novo->anterior = NULL;
-    novo->proximo = inicio;
+    novo->proximo = NULL;
 
-    if (inicio != NULL)
+    if (inicio == NULL)
     {
+        inicio = novo;
+        fim = novo;
+    }
+    else if (cabecaNoInicio)
+    {
+        novo->proximo = inicio;
         inicio->anterior = novo;
+        inicio = novo;
     }
     else
     {
+        novo->anterior = fim;
+        fim->proximo = novo;
         fim = novo;
     }
 
-    inicio = novo;
     tamanhoCobra++;
 
     return 1;
 }
 
-void removerFim()
+void removerCauda()
 {
-    if (fim == NULL)
-    {
+    if (inicio == NULL)
         return;
-    }
 
-    No *removido = fim;
+    No *removido;
 
-    fim = fim->anterior;
-
-    if (fim != NULL)
+    if (cabecaNoInicio)
     {
-        fim->proximo = NULL;
+        removido = fim;
+        fim = fim->anterior;
+
+        if (fim != NULL)
+            fim->proximo = NULL;
+        else
+            inicio = NULL;
     }
     else
     {
-        inicio = NULL;
+        removido = inicio;
+        inicio = inicio->proximo;
+
+        if (inicio != NULL)
+            inicio->anterior = NULL;
+        else
+            fim = NULL;
     }
 
     free(removido);
@@ -98,27 +119,23 @@ void removerFim()
 
 int criarCobra()
 {
-    return inserirInicio(4, 3) &&
-           inserirInicio(4, 4);
+    cabecaNoInicio = 1;
+
+    return inserirCabeca(4, 3) &&
+           inserirCabeca(4, 4);
 }
 
 void liberarCobra()
 {
-    while (fim != NULL)
-    {
-        removerFim();
-    }
+    while (inicio != NULL)
+        removerCauda();
 }
 
 void copiarLabirinto()
 {
     for (int i = 0; i < 10; i++)
-    {
         for (int j = 0; j < 10; j++)
-        {
             telaJogo[i][j] = labirinto[i][j];
-        }
-    }
 }
 
 void sortearMaca()
@@ -129,9 +146,8 @@ void sortearMaca()
         colunaMaca = 1 + rand() % 8;
     }
     while (telaJogo[linhaMaca][colunaMaca] != ' ' ||
-          (especialAtiva &&
-           linhaMaca == linhaEspecial &&
-           colunaMaca == colunaEspecial));
+           (especialAtiva && linhaMaca == linhaEspecial &&
+            colunaMaca == colunaEspecial));
 }
 
 void desenharMaca()
@@ -160,9 +176,7 @@ void sortearEspecial()
 void desenharEspecial()
 {
     if (especialAtiva)
-    {
         telaJogo[linhaEspecial][colunaEspecial] = '$';
-    }
 }
 
 void atualizarEspecial()
@@ -170,9 +184,7 @@ void atualizarEspecial()
     contadorEspecial--;
 
     if (contadorEspecial > 0)
-    {
         return;
-    }
 
     if (especialAtiva)
     {
@@ -181,37 +193,29 @@ void atualizarEspecial()
 
         printf("\nIh, a frutinha especial sumiu!\n");
     }
-    else
+    else if (tamanhoCobra < 63)
     {
-        if (tamanhoCobra < 63)
-        {
-            sortearEspecial();
+        sortearEspecial();
 
-            printf("\nOpa, apareceu uma frutinha especial!\n");
-        }
-        else
-        {
-            reiniciarContadorEspecial();
-        }
+        printf("\nOpa, apareceu uma frutinha especial!\n");
     }
+    else
+        reiniciarContadorEspecial();
 }
 
 void desenharCobra()
 {
     No *atual = inicio;
+    No *cabeca = obterCabeca();
 
     while (atual != NULL)
     {
         char simbolo = 'o';
 
-        if (atual == inicio)
-        {
+        if (atual == cabeca)
             simbolo = 'O';
-        }
-        else if (atual == fim)
-        {
+        else if (atual == inicio || atual == fim)
             simbolo = 'x';
-        }
 
         telaJogo[atual->linha][atual->coluna] = simbolo;
 
@@ -225,11 +229,8 @@ int colidiuCorpo(int linha, int coluna)
 
     while (atual != NULL)
     {
-        if (atual->linha == linha &&
-            atual->coluna == coluna)
-        {
+        if (atual->linha == linha && atual->coluna == coluna)
             return 1;
-        }
 
         atual = atual->proximo;
     }
@@ -239,35 +240,31 @@ int colidiuCorpo(int linha, int coluna)
 
 int moverCobra(char comando)
 {
-    int novaLinha = inicio->linha;
-    int novaColuna = inicio->coluna;
+    No *cabeca = obterCabeca();
+    No *vizinho;
+
+    if (cabecaNoInicio)
+        vizinho = cabeca->proximo;
+    else
+        vizinho = cabeca->anterior;
+
+    int novaLinha = cabeca->linha;
+    int novaColuna = cabeca->coluna;
 
     switch (comando)
     {
-        case 'w':
-            novaLinha--;
-            break;
-
-        case 's':
-            novaLinha++;
-            break;
-
-        case 'a':
-            novaColuna--;
-            break;
-
-        case 'd':
-            novaColuna++;
-            break;
+        case 'w': novaLinha--; break;
+        case 's': novaLinha++; break;
+        case 'a': novaColuna--; break;
+        case 'd': novaColuna++; break;
 
         default:
             printf("Oxe, comando invalido!\n");
             return 5;
     }
 
-    if (inicio->proximo != NULL &&
-        novaLinha == inicio->proximo->linha &&
-        novaColuna == inicio->proximo->coluna)
+    if (vizinho != NULL && novaLinha == vizinho->linha &&
+        novaColuna == vizinho->coluna)
     {
         printf("Oxe, por ai nao pode!\n");
         return 5;
@@ -293,26 +290,27 @@ int moverCobra(char comando)
                         novaLinha == linhaEspecial &&
                         novaColuna == colunaEspecial;
 
-    if (!inserirInicio(novaLinha, novaColuna))
-    {
+    if (!inserirCabeca(novaLinha, novaColuna))
         return -1;
-    }
 
     if (comeuMaca)
     {
         pontos++;
         printf("\nNhac! A cobritxa cresceu!\n");
+
         return 2;
     }
 
-    removerFim();
+    removerCauda();
 
     if (comeuEspecial)
     {
         especialAtiva = 0;
         reiniciarContadorEspecial();
 
-        printf("\nEita, comeu a frutinha especial!\n");
+        cabecaNoInicio = !cabecaNoInicio;
+
+        printf("\nEita, a cobritxa trocou de cabeca!\n");
 
         return 4;
     }
@@ -327,9 +325,7 @@ void mostrarTela()
     for (int i = 0; i < 10; i++)
     {
         for (int j = 0; j < 10; j++)
-        {
             printf("%c", telaJogo[i][j]);
-        }
 
         printf("\n");
     }
@@ -365,13 +361,13 @@ int main()
     int resultado = 1;
 
     srand(time(NULL));
-
     reiniciarContadorEspecial();
 
     if (!criarCobra())
     {
         liberarCobra();
         printf("Nao foi possivel criar a cobra.\n");
+
         return 1;
     }
 
@@ -385,30 +381,21 @@ int main()
     {
         printf("\nDigite uma direcao (w, a, s, d) ou e para sair: ");
 
-        if (scanf(" %c", &comando) != 1)
-        {
+        if (scanf(" %c", &comando) != 1 || comando == 'e')
             break;
-        }
-
-        if (comando == 'e')
-        {
-            break;
-        }
 
         resultado = moverCobra(comando);
 
         if (resultado == 0 || resultado == -1)
-        {
             break;
-        }
 
         if (resultado == 5)
-        {
             continue;
-        }
 
         copiarLabirinto();
         desenharCobra();
+
+        int especialRetirada = 0;
 
         if (resultado == 2)
         {
@@ -423,6 +410,7 @@ int main()
             {
                 especialAtiva = 0;
                 reiniciarContadorEspecial();
+                especialRetirada = 1;
             }
 
             sortearMaca();
@@ -430,23 +418,17 @@ int main()
 
         desenharMaca();
 
-        if (resultado != 4)
-        {
+        if (resultado != 4 && !especialRetirada)
             atualizarEspecial();
-        }
 
         desenharEspecial();
         mostrarTela();
     }
 
     if (resultado == 0)
-    {
         gameOver();
-    }
     else if (resultado == -1)
-    {
         printf("Nao foi possivel alocar memoria.\n");
-    }
     else if (resultado == 3)
     {
         printf("\nARRASOU! A cobritxa dominou o tabuleiro!\n");
@@ -454,9 +436,7 @@ int main()
         printf("Muito obrigada por ter jogaado <3\n");
     }
     else
-    {
         printf("\nXauzinhooo, volte sempre <3\n");
-    }
 
     liberarCobra();
 

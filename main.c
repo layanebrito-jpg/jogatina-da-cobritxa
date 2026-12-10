@@ -1,8 +1,9 @@
 
-// organizacao da copia do labirinto e da exibicao da tela em funcoes
+// copia e exibicao do labirinto com uma maca em posicao aleatoria
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 char telaJogo[10][10];
 
@@ -20,6 +21,9 @@ char labirinto[10][10] =
     "##########"
 };
 
+int linhaMaca;
+int colunaMaca;
+
 void copiarLabirinto()
 {
     for (int i = 0; i < 10; i++)
@@ -29,6 +33,17 @@ void copiarLabirinto()
             telaJogo[i][j] = labirinto[i][j];
         }
     }
+}
+
+void sortearMaca()
+{
+    linhaMaca = 1 + rand() % 8;
+    colunaMaca = 1 + rand() % 8;
+}
+
+void desenharMaca()
+{
+    telaJogo[linhaMaca][colunaMaca] = '@';
 }
 
 void mostrarTela()
@@ -48,7 +63,11 @@ void mostrarTela()
 
 int main()
 {
+    srand(time(NULL));
+
     copiarLabirinto();
+    sortearMaca();
+    desenharMaca();
     mostrarTela();
 
     return 0;

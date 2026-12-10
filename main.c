@@ -1,5 +1,5 @@
 
-// jogo da cobra com duas cabecas, frutas, pontuacao e organizacao visual do terminal
+// jogo da cobra com duas cabecas, frutas, pontuacao e telas personalizadas
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,12 +33,10 @@ No *inicio = NULL;
 No *fim = NULL;
 
 int cabecaNoInicio = 1;
-
 int linhaMaca, colunaMaca;
 int linhaEspecial, colunaEspecial;
 int especialAtiva = 0;
 int contadorEspecial;
-
 int pontos = 0;
 int tamanhoCobra = 0;
 
@@ -94,7 +92,6 @@ int inserirCabeca(int linha, int coluna)
     }
 
     tamanhoCobra++;
-
     return 1;
 }
 
@@ -203,13 +200,11 @@ void atualizarEspecial()
     {
         especialAtiva = 0;
         reiniciarContadorEspecial();
-
         mensagemEspecial = "Ih, a frutinha especial sumiu!";
     }
     else if (tamanhoCobra < 63)
     {
         sortearEspecial();
-
         mensagemEspecial = "Opa, apareceu uma frutinha especial!";
     }
     else
@@ -231,7 +226,6 @@ void desenharCobra()
             simbolo = 'x';
 
         telaJogo[atual->linha][atual->coluna] = simbolo;
-
         atual = atual->proximo;
     }
 }
@@ -310,7 +304,6 @@ int moverCobra(char comando)
     {
         pontos++;
         mensagem = "Nhac! A cobritxa cresceu!";
-
         return 2;
     }
 
@@ -320,11 +313,8 @@ int moverCobra(char comando)
     {
         especialAtiva = 0;
         reiniciarContadorEspecial();
-
         cabecaNoInicio = !cabecaNoInicio;
-
         mensagem = "Eita, a cobritxa trocou de cabeca!";
-
         return 4;
     }
 
@@ -369,19 +359,31 @@ void mostrarTela()
 
 void gameOver()
 {
-    printf("\n%s\n", mensagem);
+    limparTela();
 
-    printf("\n================================\n");
-    printf("      OPA, FIM DA JOGATINA!\n");
-    printf("================================\n\n");
+    printf("========================================\n");
+    printf("         OPA, FIM DA JOGATINA!\n");
+    printf("========================================\n\n");
 
-    printf("Chega ca q vou te dizer o teu\n");
-    printf("excelentissimo (ou nao) score:\n\n");
+    printf("               /^\\/^\\\n");
+    printf("             _|  x  x|\n");
+    printf("    \\/      /  \\_____/\n");
+    printf("     \\_____/         \\\n");
+    printf("           \\_________/\n\n");
 
-    printf("Pontuacao final: %d\n\n", pontos);
+    printf("  %s\n\n", mensagem);
+    printf("  Foi de arrasta a nossa cobritxa :(\n\n");
 
-    printf("Muito obrigada por ter jogaado <3\n");
-    printf("Espero que tenha se divertido!\n");
+    printf("----------------------------------------\n");
+    printf("  Chega ca q vou te dizer o teu\n");
+    printf("  excelentissimo (ou nao) score:\n\n");
+    printf("            SCORE: %d\n\n", pontos);
+    printf("  Tamanho final da cobritxa: %d\n", tamanhoCobra);
+    printf("----------------------------------------\n\n");
+
+    printf("  Muito obrigada por ter jogaado <3\n");
+    printf("  Espero que tenha se divertido!\n\n");
+    printf("========================================\n");
 }
 
 void telaInicial()
@@ -399,10 +401,8 @@ void telaInicial()
     printf("           \\_________/\n\n");
 
     printf("  Oieee, seja bem-vinda(o) a jogatina!\n\n");
-
     printf("  Duas cabecas e um unico objetivo:\n");
     printf("  comer sem bater em absolutamente nada.\n\n");
-
     printf("  COMO JOGAR:\n\n");
 
     printf("           W - Cima\n");
@@ -446,7 +446,6 @@ int main()
     {
         liberarCobra();
         printf("Nao foi possivel criar a cobra.\n");
-
         return 1;
     }
 

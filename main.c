@@ -1,5 +1,5 @@
 
-// jogo da cobra com duas cabecas, frutas, pontuacao e tela inicial personalizada
+// jogo da cobra com duas cabecas, frutas, pontuacao e organizacao visual do terminal
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -41,6 +41,19 @@ int contadorEspecial;
 
 int pontos = 0;
 int tamanhoCobra = 0;
+
+const char *mensagem = "Booooa sorte <3";
+const char *mensagemEspecial = "";
+
+void limparTela()
+{
+#ifdef _WIN32
+    system("cls");
+#else
+    printf("\033[2J\033[H");
+    fflush(stdout);
+#endif
+}
 
 No *obterCabeca()
 {
@@ -191,13 +204,13 @@ void atualizarEspecial()
         especialAtiva = 0;
         reiniciarContadorEspecial();
 
-        printf("\nIh, a frutinha especial sumiu!\n");
+        mensagemEspecial = "Ih, a frutinha especial sumiu!";
     }
     else if (tamanhoCobra < 63)
     {
         sortearEspecial();
 
-        printf("\nOpa, apareceu uma frutinha especial!\n");
+        mensagemEspecial = "Opa, apareceu uma frutinha especial!";
     }
     else
         reiniciarContadorEspecial();
@@ -259,27 +272,27 @@ int moverCobra(char comando)
         case 'd': novaColuna++; break;
 
         default:
-            printf("Oxe, comando invalido!\n");
+            mensagem = "Oxe, comando invalido!";
             return 5;
     }
 
     if (vizinho != NULL && novaLinha == vizinho->linha &&
         novaColuna == vizinho->coluna)
     {
-        printf("Oxe, por ai nao pode!\n");
+        mensagem = "Oxe, por ai nao pode!";
         return 5;
     }
 
     if (novaLinha <= 0 || novaLinha >= 9 ||
         novaColuna <= 0 || novaColuna >= 9)
     {
-        printf("\nEita, tinha uma parede ali...\n");
+        mensagem = "Eita, tinha uma parede ali...";
         return 0;
     }
 
     if (colidiuCorpo(novaLinha, novaColuna))
     {
-        printf("\nA cobritxa se enrolou todinha!\n");
+        mensagem = "A cobritxa se enrolou todinha!";
         return 0;
     }
 
@@ -296,7 +309,7 @@ int moverCobra(char comando)
     if (comeuMaca)
     {
         pontos++;
-        printf("\nNhac! A cobritxa cresceu!\n");
+        mensagem = "Nhac! A cobritxa cresceu!";
 
         return 2;
     }
@@ -310,7 +323,7 @@ int moverCobra(char comando)
 
         cabecaNoInicio = !cabecaNoInicio;
 
-        printf("\nEita, a cobritxa trocou de cabeca!\n");
+        mensagem = "Eita, a cobritxa trocou de cabeca!";
 
         return 4;
     }
@@ -320,28 +333,44 @@ int moverCobra(char comando)
 
 void mostrarTela()
 {
-    printf("\n=== JOGATINA DA COBRITXA ===\n\n");
+    limparTela();
+
+    printf("========================================\n");
+    printf("         JOGATINA DA COBRITXA\n");
+    printf("========================================\n\n");
 
     for (int i = 0; i < 10; i++)
     {
+        printf("               ");
+
         for (int j = 0; j < 10; j++)
             printf("%c", telaJogo[i][j]);
 
         printf("\n");
     }
 
-    printf("\nPontuacao: %d\n", pontos);
-    printf("Tamanho da cobritxa: %d\n", tamanhoCobra);
+    printf("\n----------------------------------------\n");
+    printf("  Score: %d | Tamanho da cobritxa: %d\n", pontos, tamanhoCobra);
+    printf("----------------------------------------\n\n");
+
+    if (mensagem[0] != '\0')
+        printf("  %s\n", mensagem);
+
+    if (mensagemEspecial[0] != '\0')
+        printf("  %s\n", mensagemEspecial);
 
     if (especialAtiva)
-    {
-        printf("Frutinha especial disponivel!\n");
-        printf("Movimentos restantes: %d\n", contadorEspecial);
-    }
+        printf("  Movimentos restantes: %d\n", contadorEspecial);
+
+    printf("\n  W - Cima       S - Baixo\n");
+    printf("  A - Esquerda   D - Direita\n");
+    printf("  E - Sair\n\n");
 }
 
 void gameOver()
 {
+    printf("\n%s\n", mensagem);
+
     printf("\n================================\n");
     printf("      OPA, FIM DA JOGATINA!\n");
     printf("================================\n\n");
@@ -357,6 +386,8 @@ void gameOver()
 
 void telaInicial()
 {
+    limparTela();
+
     printf("========================================\n");
     printf("         JOGATINA DA COBRITXA\n");
     printf("========================================\n\n");
@@ -427,10 +458,13 @@ int main()
 
     while (1)
     {
-        printf("\nDigite uma direcao (w, a, s, d) ou e para sair: ");
+        printf("  Pra onde vamos? ");
 
         if (scanf(" %c", &comando) != 1 || comando == 'e')
             break;
+
+        mensagem = "";
+        mensagemEspecial = "";
 
         resultado = moverCobra(comando);
 
@@ -438,7 +472,10 @@ int main()
             break;
 
         if (resultado == 5)
+        {
+            mostrarTela();
             continue;
+        }
 
         copiarLabirinto();
         desenharCobra();

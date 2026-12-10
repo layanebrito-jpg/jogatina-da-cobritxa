@@ -1,11 +1,11 @@
-//aq eu criei a matriz pro labirinto originaal
-//copiei a matriz pro telajogo
-//mostrei cada caractere da matriz na tela
+
+// organizacao da copia do labirinto e da exibicao da tela em funcoes
 
 #include <stdio.h>
 #include <stdlib.h>
 
 char telaJogo[10][10];
+
 char labirinto[10][10] =
 {
     "##########",
@@ -20,9 +20,8 @@ char labirinto[10][10] =
     "##########"
 };
 
-int main()
+void copiarLabirinto()
 {
-    
     for (int i = 0; i < 10; i++)
     {
         for (int j = 0; j < 10; j++)
@@ -30,8 +29,10 @@ int main()
             telaJogo[i][j] = labirinto[i][j];
         }
     }
+}
 
-    
+void mostrarTela()
+{
     printf("=== JOGATINA DA COBRITXA ===\n\n");
 
     for (int i = 0; i < 10; i++)
@@ -40,11 +41,15 @@ int main()
         {
             printf("%c", telaJogo[i][j]);
         }
+
         printf("\n");
     }
+}
 
-    printf("\nPontuacao: 0\n");
-    printf("Recorde: 0\n");
+int main()
+{
+    copiarLabirinto();
+    mostrarTela();
 
     return 0;
 }

@@ -1,5 +1,5 @@
 
-// movimentacao, crescimento e inversao da cabeca ativa ao comer a fruta especial
+// jogo da cobra com duas cabecas, frutas, pontuacao e tela inicial personalizada
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -355,10 +355,58 @@ void gameOver()
     printf("Espero que tenha se divertido!\n");
 }
 
+void telaInicial()
+{
+    printf("========================================\n");
+    printf("         JOGATINA DA COBRITXA\n");
+    printf("========================================\n\n");
+
+    printf("               /^\\/^\\\n");
+    printf("             _|  o  o|\n");
+    printf("    \\/      /  \\_____/\n");
+    printf("     \\_____/         \\\n");
+    printf("           \\_________/\n\n");
+
+    printf("  Oieee, seja bem-vinda(o) a jogatina!\n\n");
+
+    printf("  Duas cabecas e um unico objetivo:\n");
+    printf("  comer sem bater em absolutamente nada.\n\n");
+
+    printf("  COMO JOGAR:\n\n");
+
+    printf("           W - Cima\n");
+    printf("  A - Esquerda    D - Direita\n");
+    printf("           S - Baixo\n\n");
+
+    printf("  @  Maca: cresce e ganha um pontinho.\n");
+    printf("  $  Frutinha: troca a cabeca ativa.\n");
+    printf("  #  Parede: fim da jogatina.\n\n");
+
+    printf("  O  Cabeca ativa\n");
+    printf("  x  Cabeca inativa\n");
+    printf("  o  Corpinho da cobritxa\n\n");
+
+    printf("  E + Enter para sair do jogo.\n\n");
+
+    printf("========================================\n");
+    printf("  Aperte ENTER pra comecar a jogatina!\n");
+    printf("========================================\n");
+
+    int tecla;
+
+    do
+    {
+        tecla = getchar();
+    }
+    while (tecla != '\n' && tecla != EOF);
+}
+
 int main()
 {
     char comando;
     int resultado = 1;
+
+    telaInicial();
 
     srand(time(NULL));
     reiniciarContadorEspecial();

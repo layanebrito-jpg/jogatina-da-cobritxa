@@ -1,5 +1,5 @@
 
-// criacao do labirinto, sorteio da maca e movimentacao da cobra pelo teclado
+// movimentacao da cobra, verificacao de colisao com as paredes e encerramento da jogatina
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,7 +58,7 @@ void desenharCobra()
     telaJogo[linhaCobra][colunaCobra] = 'O';
 }
 
-void moverCobra(char comando)
+int moverCobra(char comando)
 {
     int novaLinha = linhaCobra;
     int novaColuna = colunaCobra;
@@ -83,19 +83,19 @@ void moverCobra(char comando)
 
         default:
             printf("Oxe, comando invalido!\n");
-            return;
+            return 1;
     }
 
-    if (novaLinha > 0 && novaLinha < 9 &&
-        novaColuna > 0 && novaColuna < 9)
+    if (novaLinha <= 0 || novaLinha >= 9 ||
+        novaColuna <= 0 || novaColuna >= 9)
     {
-        linhaCobra = novaLinha;
-        colunaCobra = novaColuna;
+        return 0;
     }
-    else
-    {
-        printf("Eita, tem uma parede ali!\n");
-    }
+
+    linhaCobra = novaLinha;
+    colunaCobra = novaColuna;
+
+    return 1;
 }
 
 void mostrarTela()
@@ -113,9 +113,20 @@ void mostrarTela()
     }
 }
 
+void gameOver()
+{
+    printf("\n================================\n");
+    printf("      OPA, FIM DA JOGATINA!\n");
+    printf("================================\n\n");
+
+    printf("Eita, tinha uma parede ali...\n");
+    printf("Muito obrigada por ter jogaado <3\n");
+}
+
 int main()
 {
     char comando;
+    int colidiu = 0;
 
     srand(time(NULL));
 
@@ -139,7 +150,11 @@ int main()
             break;
         }
 
-        moverCobra(comando);
+        if (moverCobra(comando) == 0)
+        {
+            colidiu = 1;
+            break;
+        }
 
         copiarLabirinto();
         desenharMaca();
@@ -147,7 +162,14 @@ int main()
         mostrarTela();
     }
 
-    printf("\nXauzinhooo, volte sempre <3\n");
+    if (colidiu == 1)
+    {
+        gameOver();
+    }
+    else
+    {
+        printf("\nXauzinhooo, volte sempre <3\n");
+    }
 
     return 0;
 }

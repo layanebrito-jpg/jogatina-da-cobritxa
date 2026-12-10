@@ -1,12 +1,12 @@
 
-// jogo da cobra com duas cabecas, frutas, pontuacao e telas personalizadas
+// jogo da cobra com duas cabecas, frutas, pontuacao, recorde e novas partidas
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <ctype.h>
 
 char telaJogo[10][10];
-
 char labirinto[10][10] =
 {
     "##########",
@@ -39,6 +39,7 @@ int especialAtiva = 0;
 int contadorEspecial;
 int pontos = 0;
 int tamanhoCobra = 0;
+int recorde = 0;
 
 const char *mensagem = "Booooa sorte <3";
 const char *mensagemEspecial = "";
@@ -51,6 +52,33 @@ void limparTela()
     printf("\033[2J\033[H");
     fflush(stdout);
 #endif
+}
+
+void carregarRecorde()
+{
+    FILE *arquivo = fopen("recorde.txt", "r");
+
+    if (arquivo != NULL)
+    {
+        int valor;
+        if (fscanf(arquivo, "%d", &valor) == 1 && valor >= 0 && valor <= 62)
+            recorde = valor;
+
+        fclose(arquivo);
+    }
+}
+
+int salvarRecorde()
+{
+    FILE *arquivo = fopen("recorde.txt", "w");
+
+    if (arquivo == NULL)
+        return 0;
+
+    int escreveu = fprintf(arquivo, "%d\n", recorde);
+    int fechou = fclose(arquivo);
+
+    return escreveu >= 0 && fechou == 0;
 }
 
 No *obterCabeca()
@@ -130,9 +158,7 @@ void removerCauda()
 int criarCobra()
 {
     cabecaNoInicio = 1;
-
-    return inserirCabeca(4, 3) &&
-           inserirCabeca(4, 4);
+    return inserirCabeca(4, 3) && inserirCabeca(4, 4);
 }
 
 void liberarCobra()
@@ -290,11 +316,8 @@ int moverCobra(char comando)
         return 0;
     }
 
-    int comeuMaca = novaLinha == linhaMaca &&
-                    novaColuna == colunaMaca;
-
-    int comeuEspecial = especialAtiva &&
-                        novaLinha == linhaEspecial &&
+    int comeuMaca = novaLinha == linhaMaca && novaColuna == colunaMaca;
+    int comeuEspecial = especialAtiva && novaLinha == linhaEspecial &&
                         novaColuna == colunaEspecial;
 
     if (!inserirCabeca(novaLinha, novaColuna))
@@ -341,6 +364,7 @@ void mostrarTela()
 
     printf("\n----------------------------------------\n");
     printf("  Score: %d | Tamanho da cobritxa: %d\n", pontos, tamanhoCobra);
+    printf("  Recorde anterior: %d\n", recorde);
     printf("----------------------------------------\n\n");
 
     if (mensagem[0] != '\0')
@@ -357,7 +381,7 @@ void mostrarTela()
     printf("  E - Sair\n\n");
 }
 
-void gameOver()
+void gameOver(int novoRecorde)
 {
     limparTela();
 
@@ -373,17 +397,19 @@ void gameOver()
 
     printf("  %s\n\n", mensagem);
     printf("  Foi de arrasta a nossa cobritxa :(\n\n");
-
     printf("----------------------------------------\n");
     printf("  Chega ca q vou te dizer o teu\n");
     printf("  excelentissimo (ou nao) score:\n\n");
-    printf("            SCORE: %d\n\n", pontos);
+    printf("            SCORE: %d\n", pontos);
+    printf("            RECORDE: %d\n\n", recorde);
+
+    if (novoRecorde)
+        printf("  AAAAA, NOVO RECORDE! ARRASOU <3\n\n");
+
     printf("  Tamanho final da cobritxa: %d\n", tamanhoCobra);
     printf("----------------------------------------\n\n");
-
     printf("  Muito obrigada por ter jogaado <3\n");
     printf("  Espero que tenha se divertido!\n\n");
-    printf("========================================\n");
 }
 
 void telaInicial()
@@ -404,21 +430,17 @@ void telaInicial()
     printf("  Duas cabecas e um unico objetivo:\n");
     printf("  comer sem bater em absolutamente nada.\n\n");
     printf("  COMO JOGAR:\n\n");
-
     printf("           W - Cima\n");
     printf("  A - Esquerda    D - Direita\n");
     printf("           S - Baixo\n\n");
-
     printf("  @  Maca: cresce e ganha um pontinho.\n");
     printf("  $  Frutinha: troca a cabeca ativa.\n");
     printf("  #  Parede: fim da jogatina.\n\n");
-
     printf("  O  Cabeca ativa\n");
     printf("  x  Cabeca inativa\n");
     printf("  o  Corpinho da cobritxa\n\n");
-
     printf("  E + Enter para sair do jogo.\n\n");
-
+    printf("  Recorde atual: %d\n\n", recorde);
     printf("========================================\n");
     printf("  Aperte ENTER pra comecar a jogatina!\n");
     printf("========================================\n");
@@ -432,22 +454,19 @@ void telaInicial()
     while (tecla != '\n' && tecla != EOF);
 }
 
-int main()
+int jogarPartida()
 {
     char comando;
-    int resultado = 1;
+    int resultado;
 
-    telaInicial();
-
-    srand(time(NULL));
+    pontos = 0;
+    especialAtiva = 0;
+    mensagem = "Booooa sorte <3";
+    mensagemEspecial = "";
     reiniciarContadorEspecial();
 
     if (!criarCobra())
-    {
-        liberarCobra();
-        printf("Nao foi possivel criar a cobra.\n");
-        return 1;
-    }
+        return -1;
 
     copiarLabirinto();
     desenharCobra();
@@ -459,16 +478,20 @@ int main()
     {
         printf("  Pra onde vamos? ");
 
-        if (scanf(" %c", &comando) != 1 || comando == 'e')
-            break;
+        if (scanf(" %c", &comando) != 1)
+            return 6;
+
+        comando = tolower((unsigned char) comando);
+
+        if (comando == 'e')
+            return 6;
 
         mensagem = "";
         mensagemEspecial = "";
-
         resultado = moverCobra(comando);
 
         if (resultado == 0 || resultado == -1)
-            break;
+            return resultado;
 
         if (resultado == 5)
         {
@@ -484,11 +507,7 @@ int main()
         if (resultado == 2)
         {
             if (tamanhoCobra == 64)
-            {
-                mostrarTela();
-                resultado = 3;
-                break;
-            }
+                return 3;
 
             if (tamanhoCobra == 63 && especialAtiva)
             {
@@ -508,21 +527,76 @@ int main()
         desenharEspecial();
         mostrarTela();
     }
+}
 
-    if (resultado == 0)
-        gameOver();
-    else if (resultado == -1)
-        printf("Nao foi possivel alocar memoria.\n");
-    else if (resultado == 3)
+int jogarNovamente()
+{
+    char resposta;
+
+    while (1)
     {
-        printf("\nARRASOU! A cobritxa dominou o tabuleiro!\n");
-        printf("Pontuacao final: %d\n", pontos);
-        printf("Muito obrigada por ter jogaado <3\n");
+        printf("\n  E ai, bora mais uma jogatina? (s/n): ");
+
+        if (scanf(" %c", &resposta) != 1)
+            return 0;
+
+        resposta = tolower((unsigned char) resposta);
+
+        if (resposta == 's')
+            return 1;
+        if (resposta == 'n')
+            return 0;
+
+        printf("  Oxe, digita s ou n, criatura!\n");
     }
-    else
-        printf("\nXauzinhooo, volte sempre <3\n");
+}
 
-    liberarCobra();
+int main()
+{
+    srand(time(NULL));
+    carregarRecorde();
+    telaInicial();
 
-    return resultado == -1 ? 1 : 0;
+    do
+    {
+        int resultado = jogarPartida();
+
+        if (resultado == -1)
+        {
+            liberarCobra();
+            printf("Nao foi possivel alocar memoria.\n");
+            return 1;
+        }
+
+        int novoRecorde = pontos > recorde;
+        int salvou = 1;
+
+        if (novoRecorde)
+        {
+            recorde = pontos;
+            salvou = salvarRecorde();
+        }
+
+        if (resultado == 0)
+            gameOver(novoRecorde);
+        else if (resultado == 3)
+        {
+            mostrarTela();
+            printf("\nARRASOU! A cobritxa dominou o tabuleiro!\n");
+            printf("Score: %d | Recorde: %d\n", pontos, recorde);
+            printf("Muito obrigada por ter jogaado <3\n");
+        }
+
+        liberarCobra();
+
+        if (!salvou)
+            printf("\nNao foi possivel salvar o recorde no arquivo.\n");
+
+        if (resultado == 6)
+            break;
+    }
+    while (jogarNovamente());
+
+    printf("\nXauzinhooo, volte sempre <3\n");
+    return 0;
 }
